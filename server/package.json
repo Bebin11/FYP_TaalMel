@@ -1,0 +1,15 @@
+{
+  "name": "taalmel-server",
+  "version": "0.1.0",
+  "private": true,
+  "description": "TaalMel API server",
+  "main": "src/server.js",
+  "scripts": {
+    "start": "node src/server.js",
+    "dev": "node --watch src/server.js",
+    "test": "echo \"No tests yet\" && exit 0"
+  },
+  "keywords": [],
+  "author": "Bebin Jung Thapa",
+  "license": "UNLICENSED"
+}
