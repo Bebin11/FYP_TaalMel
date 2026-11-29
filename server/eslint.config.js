@@ -15,6 +15,7 @@ module.exports = [
         require: 'readonly',
         exports: 'writable',
         __dirname: 'readonly',
+        Buffer: 'readonly',
         describe: 'readonly',
         it: 'readonly',
         expect: 'readonly',
