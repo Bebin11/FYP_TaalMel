@@ -5,6 +5,7 @@ const config = require('./config');
 const { errorHandler } = require('./middleware/errorHandler');
 const { requestLogger } = require('./middleware/requestLogger');
 const healthRouter = require('./routes/health');
+const authRouter = require('./routes/auth');
 
 const app = express();
 
@@ -15,6 +16,7 @@ app.use(express.urlencoded({ extended: false, limit: '16kb' }));
 app.use(requestLogger);
 
 app.use('/api/health', healthRouter);
+app.use('/api/auth', authRouter);
 
 app.use((_req, res) => res.status(404).json({ error: 'Not found' }));
 app.use(errorHandler);
