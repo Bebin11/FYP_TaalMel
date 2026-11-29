@@ -2,17 +2,13 @@ const app = require('./app');
 const config = require('./config');
 
 const server = app.listen(config.port, () => {
-  console.log(`[server] running on port ${config.port} in ${config.nodeEnv} mode`);
+  console.log(`[server] :${config.port} (${config.nodeEnv})`);
 });
 
-// Graceful shutdown
-const shutdown = (signal) => {
-  console.log(`[server] ${signal} received — shutting down`);
-  server.close(() => {
-    console.log('[server] closed');
-    process.exit(0);
-  });
-};
+function shutdown(signal) {
+  console.log(`[server] ${signal} — closing`);
+  server.close(() => process.exit(0));
+}
 
 process.on('SIGTERM', () => shutdown('SIGTERM'));
 process.on('SIGINT', () => shutdown('SIGINT'));

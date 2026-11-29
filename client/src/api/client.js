@@ -1,35 +1,25 @@
-const API_BASE_URL = import.meta.env.VITE_API_URL || '/api';
+const BASE = import.meta.env.VITE_API_URL || '/api';
 
-async function request(path, options = {}) {
-  const { headers: customHeaders, body, ...rest } = options;
-
-  const headers = {
-    'Content-Type': 'application/json',
-    ...customHeaders,
-  };
-
-  const response = await fetch(`${API_BASE_URL}${path}`, {
+async function request(path, { body, ...opts } = {}) {
+  const res = await fetch(`${BASE}${path}`, {
     credentials: 'include',
-    headers,
-    body: body && typeof body !== 'string' ? JSON.stringify(body) : body,
-    ...rest,
+    headers: { 'Content-Type': 'application/json' },
+    body: body ? JSON.stringify(body) : undefined,
+    ...opts,
   });
 
-  const data = await response.json().catch(() => ({}));
-
-  if (!response.ok) {
-    const error = new Error(data.error || 'Request failed');
-    error.status = response.status;
-    error.data = data;
-    throw error;
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) {
+    const err = new Error(data.error || 'Request failed');
+    err.status = res.status;
+    throw err;
   }
-
   return data;
 }
 
 export const api = {
-  get: (path, options) => request(path, { ...options, method: 'GET' }),
-  post: (path, body, options) => request(path, { ...options, method: 'POST', body }),
-  put: (path, body, options) => request(path, { ...options, method: 'PUT', body }),
-  delete: (path, options) => request(path, { ...options, method: 'DELETE' }),
+  get: (path) => request(path),
+  post: (path, body) => request(path, { method: 'POST', body }),
+  put: (path, body) => request(path, { method: 'PUT', body }),
+  delete: (path) => request(path, { method: 'DELETE' }),
 };

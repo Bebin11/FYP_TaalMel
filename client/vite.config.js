@@ -3,17 +3,10 @@ import react from '@vitejs/plugin-react';
 
 export default defineConfig({
   plugins: [react()],
-  esbuild: {
-    jsx: 'automatic',
-  },
+  esbuild: { jsx: 'automatic' },
   server: {
     port: 5173,
-    proxy: {
-      '/api': {
-        target: 'http://localhost:5000',
-        changeOrigin: true,
-      },
-    },
+    proxy: { '/api': { target: 'http://localhost:5000', changeOrigin: true } },
   },
   test: {
     environment: 'jsdom',
