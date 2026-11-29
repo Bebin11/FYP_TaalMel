@@ -1,8 +1,15 @@
 const { Router } = require('express');
 const db = require('../db');
-const { generateToken, hashToken, hashPassword } = require('../utils/crypto');
+const { generateToken, hashToken, hashPassword, verifyPassword } = require('../utils/crypto');
 const { validateRegisterInput } = require('../utils/validation');
 const { sendVerificationEmail } = require('../services/email');
+const {
+  SESSION_COOKIE,
+  SESSION_TTL_MS,
+  cookieOptions,
+  requireAuth,
+  requireCsrf,
+} = require('../middleware/auth');
 
 const router = Router();
 const GENERIC_REGISTER_MSG = 'If that email is valid, a verification link has been sent.';
@@ -107,6 +114,74 @@ router.get('/verify-email', async (req, res, next) => {
   } catch (err) {
     next(err);
   }
+});
+
+router.post('/login', async (req, res, next) => {
+  try {
+    const email = typeof req.body?.email === 'string' ? req.body.email.trim().toLowerCase() : '';
+    const password = typeof req.body?.password === 'string' ? req.body.password : '';
+
+    if (!email || !password) {
+      return res.status(400).json({ error: 'Email and password are required' });
+    }
+
+    const { rows } = await db.query(
+      `SELECT id, email, display_name, password_hash, email_verified_at, status
+       FROM users WHERE LOWER(email) = $1`,
+      [email]
+    );
+
+    if (rows.length === 0) {
+      return res.status(401).json({ error: 'Invalid email or password' });
+    }
+
+    const user = rows[0];
+    const validPassword = await verifyPassword(user.password_hash, password);
+    if (!validPassword || user.status !== 'active') {
+      return res.status(401).json({ error: 'Invalid email or password' });
+    }
+
+    if (!user.email_verified_at) {
+      return res.status(403).json({ error: 'Please verify your email before logging in' });
+    }
+
+    const sessionToken = generateToken();
+    const csrfToken = generateToken();
+    const expiresAt = new Date(Date.now() + SESSION_TTL_MS);
+
+    await db.query(
+      `INSERT INTO sessions (session_token_hash, user_id, csrf_token, expires_at)
+       VALUES ($1, $2, $3, $4)`,
+      [hashToken(sessionToken), user.id, csrfToken, expiresAt]
+    );
+
+    const { rows: roles } = await db.query(
+      `SELECT role, status FROM user_roles WHERE user_id = $1 ORDER BY role`,
+      [user.id]
+    );
+
+    res.cookie(SESSION_COOKIE, sessionToken, cookieOptions());
+    return res.json({
+      user: { id: user.id, email: user.email, displayName: user.display_name, roles },
+      csrfToken,
+    });
+  } catch (err) {
+    next(err);
+  }
+});
+
+router.post('/logout', requireAuth, requireCsrf, async (req, res, next) => {
+  try {
+    await db.query('DELETE FROM sessions WHERE id = $1', [req.session.id]);
+    res.clearCookie(SESSION_COOKIE, cookieOptions(0));
+    return res.json({ message: 'Logged out' });
+  } catch (err) {
+    next(err);
+  }
+});
+
+router.get('/me', requireAuth, (req, res) => {
+  res.json({ user: req.user, csrfToken: req.session.csrfToken });
 });
 
 module.exports = router;
