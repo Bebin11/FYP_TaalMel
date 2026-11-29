@@ -3,12 +3,27 @@
   "version": "0.1.0",
   "private": true,
   "description": "TaalMel React frontend",
+  "type": "module",
   "scripts": {
-    "dev": "echo \"Frontend not configured yet\" && exit 0",
-    "build": "echo \"Frontend not configured yet\" && exit 0",
-    "test": "echo \"No tests yet\" && exit 0"
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "test": "vitest run"
   },
   "keywords": [],
   "author": "Bebin Jung Thapa",
-  "license": "UNLICENSED"
+  "license": "UNLICENSED",
+  "dependencies": {
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "react-router-dom": "^7.18.7"
+  },
+  "devDependencies": {
+    "@testing-library/jest-dom": "^6.9.1",
+    "@testing-library/react": "^16.3.3",
+    "@vitejs/plugin-react": "^6.3.0",
+    "jsdom": "^27.0.1",
+    "vite": "^8.4.0",
+    "vitest": "^3.2.7"
+  }
 }
