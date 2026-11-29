@@ -1,8 +1,9 @@
 const { Router } = require('express');
 const db = require('../db');
 const { generateToken, hashToken, hashPassword, verifyPassword } = require('../utils/crypto');
-const { validateRegisterInput } = require('../utils/validation');
+const { validateRegisterInput, sanitizeString } = require('../utils/validation');
 const { sendVerificationEmail } = require('../services/email');
+const { createRateLimiter } = require('../middleware/rateLimiter');
 const {
   SESSION_COOKIE,
   SESSION_TTL_MS,
@@ -15,7 +16,11 @@ const router = Router();
 const GENERIC_REGISTER_MSG = 'If that email is valid, a verification link has been sent.';
 const TOKEN_TTL_MS = 24 * 60 * 60 * 1000;
 
-router.post('/register', async (req, res, next) => {
+const registerLimiter = createRateLimiter({ windowMs: 15 * 60 * 1000, max: 10 });
+const loginLimiter = createRateLimiter({ windowMs: 15 * 60 * 1000, max: 5 });
+const verifyLimiter = createRateLimiter({ windowMs: 15 * 60 * 1000, max: 10 });
+
+router.post('/register', registerLimiter, async (req, res, next) => {
   try {
     const { error, data } = validateRegisterInput(req.body || {});
     if (error) return res.status(400).json({ error });
@@ -70,7 +75,7 @@ router.post('/register', async (req, res, next) => {
   }
 });
 
-router.get('/verify-email', async (req, res, next) => {
+router.get('/verify-email', verifyLimiter, async (req, res, next) => {
   try {
     const token = typeof req.query.token === 'string' ? req.query.token.trim() : '';
     if (!token) {
@@ -116,9 +121,9 @@ router.get('/verify-email', async (req, res, next) => {
   }
 });
 
-router.post('/login', async (req, res, next) => {
+router.post('/login', loginLimiter, async (req, res, next) => {
   try {
-    const email = typeof req.body?.email === 'string' ? req.body.email.trim().toLowerCase() : '';
+    const email = sanitizeString(req.body?.email).toLowerCase();
     const password = typeof req.body?.password === 'string' ? req.body.password : '';
 
     if (!email || !password) {
