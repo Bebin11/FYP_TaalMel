@@ -60,7 +60,7 @@ npm install
 docker compose up -d
 
 # Run migrations
-cd server
+[cd server]
 npm run migrate:up
 
 # Start backend
