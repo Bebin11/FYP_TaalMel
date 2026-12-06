@@ -1,9 +1,22 @@
 const BASE = import.meta.env.VITE_API_URL || '/api';
 
-async function request(path, { body, ...opts } = {}) {
+let csrfToken = '';
+
+export function setCsrfToken(token) {
+  csrfToken = token || '';
+}
+
+async function request(path, { body, headers = {}, ...opts } = {}) {
+  const method = (opts.method || 'GET').toUpperCase();
+  const reqHeaders = { 'Content-Type': 'application/json', ...headers };
+
+  if (csrfToken && !['GET', 'HEAD', 'OPTIONS'].includes(method)) {
+    reqHeaders['X-CSRF-Token'] = csrfToken;
+  }
+
   const res = await fetch(`${BASE}${path}`, {
     credentials: 'include',
-    headers: { 'Content-Type': 'application/json' },
+    headers: reqHeaders,
     body: body ? JSON.stringify(body) : undefined,
     ...opts,
   });

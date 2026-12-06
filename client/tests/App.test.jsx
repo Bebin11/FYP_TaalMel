@@ -1,50 +1,112 @@
-import { render, screen } from '@testing-library/react';
+import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { AppRoutes } from '../src/App';
 
-describe('App routing', () => {
+describe('TaalMel client auth flows', () => {
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
   it('renders Home page at /', () => {
     render(
       <MemoryRouter initialEntries={['/']}>
-        <AppRoutes />
+        <AppRoutes initialUser={null} />
       </MemoryRouter>
     );
     expect(screen.getByRole('heading', { name: /welcome to taalmel/i })).toBeInTheDocument();
   });
 
-  it('renders Register page at /register', () => {
-    render(
-      <MemoryRouter initialEntries={['/register']}>
-        <AppRoutes />
-      </MemoryRouter>
-    );
-    expect(screen.getByRole('heading', { name: /create an account/i })).toBeInTheDocument();
-  });
-
-  it('renders Login page at /login', () => {
-    render(
-      <MemoryRouter initialEntries={['/login']}>
-        <AppRoutes />
-      </MemoryRouter>
-    );
-    expect(screen.getByRole('heading', { name: /log in/i })).toBeInTheDocument();
-  });
-
   it('redirects /dashboard to /login when unauthenticated', () => {
     render(
       <MemoryRouter initialEntries={['/dashboard']}>
-        <AppRoutes isAuthenticated={false} />
+        <AppRoutes initialUser={null} />
       </MemoryRouter>
     );
     expect(screen.getByRole('heading', { name: /log in/i })).toBeInTheDocument();
   });
 
-  it('renders Dashboard when authenticated', () => {
+  it('submits Register form and navigates to Check Email page', async () => {
+    vi.spyOn(globalThis, 'fetch').mockResolvedValueOnce({
+      ok: true,
+      json: async () => ({ message: 'Verification link sent' }),
+    });
+
     render(
-      <MemoryRouter initialEntries={['/dashboard']}>
-        <AppRoutes isAuthenticated={true} />
+      <MemoryRouter initialEntries={['/register']}>
+        <AppRoutes initialUser={null} />
       </MemoryRouter>
     );
-    expect(screen.getByRole('heading', { name: /dashboard/i })).toBeInTheDocument();
+
+    fireEvent.change(screen.getByLabelText(/display name/i), { target: { value: 'Bebin' } });
+    fireEvent.change(screen.getByLabelText(/email/i), { target: { value: 'bebin@example.com' } });
+    fireEvent.change(screen.getByLabelText(/password/i), { target: { value: 'Password123' } });
+    fireEvent.click(screen.getByRole('button', { name: /register/i }));
+
+    await waitFor(() => {
+      expect(screen.getByRole('heading', { name: /check your email/i })).toBeInTheDocument();
+    });
+  });
+
+  it('verifies email token on /verify-email', async () => {
+    vi.spyOn(globalThis, 'fetch').mockResolvedValueOnce({
+      ok: true,
+      json: async () => ({ message: 'Email verified successfully' }),
+    });
+
+    render(
+      <MemoryRouter initialEntries={['/verify-email?token=abc123']}>
+        <AppRoutes initialUser={null} />
+      </MemoryRouter>
+    );
+
+    await waitFor(() => {
+      expect(screen.getByText(/email verified successfully/i)).toBeInTheDocument();
+    });
+  });
+
+  it('logs in and displays roles with statuses on Dashboard, then logs out', async () => {
+    vi.spyOn(globalThis, 'fetch')
+      .mockResolvedValueOnce({
+        ok: true,
+        json: async () => ({
+          csrfToken: 'csrf-123',
+          user: {
+            id: 'u-1',
+            displayName: 'Bebin',
+            email: 'bebin@example.com',
+            roles: [
+              { role: 'musician', status: 'active' },
+              { role: 'venue_owner', status: 'pending' },
+            ],
+          },
+        }),
+      })
+      .mockResolvedValueOnce({
+        ok: true,
+        json: async () => ({ message: 'Logged out' }),
+      });
+
+    render(
+      <MemoryRouter initialEntries={['/login']}>
+        <AppRoutes initialUser={null} />
+      </MemoryRouter>
+    );
+
+    fireEvent.change(screen.getByLabelText(/email/i), { target: { value: 'bebin@example.com' } });
+    fireEvent.change(screen.getByLabelText(/password/i), { target: { value: 'Password123' } });
+    fireEvent.click(screen.getByRole('button', { name: /log in/i }));
+
+    await waitFor(() => {
+      expect(screen.getByRole('heading', { name: /dashboard/i })).toBeInTheDocument();
+    });
+
+    expect(screen.getByText('active')).toBeInTheDocument();
+    expect(screen.getByText('pending')).toBeInTheDocument();
+
+    fireEvent.click(screen.getAllByRole('button', { name: /log out/i })[0]);
+
+    await waitFor(() => {
+      expect(screen.getByRole('heading', { name: /log in/i })).toBeInTheDocument();
+    });
   });
 });
