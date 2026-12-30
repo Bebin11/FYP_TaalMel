@@ -2,6 +2,7 @@ const express = require('express');
 const helmet = require('helmet');
 const cors = require('cors');
 const cookieParser = require('cookie-parser');
+const path = require('path');
 const config = require('./config');
 const { errorHandler } = require('./middleware/errorHandler');
 const { requestLogger } = require('./middleware/requestLogger');
@@ -21,6 +22,8 @@ app.use(requestLogger);
 app.use('/api/health', healthRouter);
 app.use('/api/auth', authRouter);
 app.use('/api/auth', require('./routes/recovery'));
+
+app.use(express.static(path.join(__dirname, '../public'), { index: 'index.html' }));
 
 if (config.nodeEnv === 'test') {
   app.get('/api/test/musician', requireAuth, requireRole('musician'), (req, res) => {
