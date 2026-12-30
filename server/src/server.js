@@ -1,7 +1,7 @@
 const app = require('./app');
 const config = require('./config');
 
-const server = app.listen(config.port, '127.0.0.1', () => {
+const server = app.listen(config.port, process.env.RENDER === 'true' ? '0.0.0.0' : '127.0.0.1', () => {
   console.log(`[server] :${config.port} (${config.nodeEnv})`);
 });
 
