@@ -3,7 +3,7 @@ const path = require('path');
 
 dotenv.config({ path: path.resolve(__dirname, '../../.env'), quiet: true });
 
-const REQUIRED = ['PORT', 'CLIENT_URL', 'DATABASE_URL'];
+const REQUIRED = ['CLIENT_URL', 'DATABASE_URL'];
 
 function validateEnv() {
   const missing = REQUIRED.filter((k) => !process.env[k]);
