@@ -2,7 +2,7 @@ const { Router } = require('express');
 const db = require('../db');
 const { generateToken, hashToken, hashPassword, verifyPassword } = require('../utils/crypto');
 const { validatePassword, validateRegisterInput, sanitizeString } = require('../utils/validation');
-const { sendVerificationEmail } = require('../services/email');
+const { sendVerificationEmail, requireMail, validMailbox } = require('../services/email');
 const { createRateLimiter } = require('../middleware/rateLimiter');
 const {
   SESSION_COOKIE,
@@ -23,12 +23,13 @@ const loginLimiter = createRateLimiter({
 });
 const verifyLimiter = createRateLimiter({ windowMs: 15 * 60 * 1000, max: 10 });
 
-router.post('/register', registerLimiter, async (req, res, next) => {
+router.post('/register', registerLimiter, requireMail, async (req, res, next) => {
   try {
     const { error, data } = validateRegisterInput(req.body || {});
     if (error) return res.status(400).json({ error });
 
     const { email, displayName, password, roles } = data;
+    if (!validMailbox(email)) return res.status(400).json({ error: 'Invalid mailbox' });
     const passwordHash = await hashPassword(password);
     const client = await db.getPool().connect();
 
@@ -77,6 +78,23 @@ router.post('/register', registerLimiter, async (req, res, next) => {
   } catch (err) {
     next(err);
   }
+});
+
+router.post('/resend-verification', registerLimiter, requireMail, async (req, res) => {
+  const email = sanitizeString(req.body?.email).toLowerCase();
+  const token = generateToken();
+  if (validMailbox(email)) {
+    const result = await db.query(
+      `INSERT INTO email_verification_tokens (token_hash,user_id,expires_at)
+       SELECT $1,id,NOW()+INTERVAL '24 hours' FROM users
+       WHERE LOWER(email)=$2 AND status='active' AND email_verified_at IS NULL
+       AND NOT EXISTS (SELECT 1 FROM email_verification_tokens t WHERE t.user_id=users.id
+         AND t.expires_at > NOW()+INTERVAL '23 hours 59 minutes')`,
+      [hashToken(token), email],
+    );
+    if (result.rowCount) sendVerificationEmail(email, token);
+  }
+  res.status(202).json({ message: 'If eligible, you will receive a verification email.' });
 });
 
 router.get('/verify-email', verifyLimiter, async (req, res, next) => {
@@ -240,6 +258,5 @@ router.post('/logout', requireAuth, requireCsrf, async (req, res, next) => {
 router.get('/me', requireAuth, (req, res) => {
   res.json({ user: req.user, csrfToken: req.session.csrfToken });
 });
-
 
 module.exports = router;
