@@ -15,3 +15,5 @@ Enable Gmail API for the sender's Google Cloud project. Authorize offline access
 POST /api/auth/register sends a verification link to the API. POST /api/auth/resend-verification accepts email and permits retries after one minute. Delivery is asynchronous and best effort. Check service logs for delivery errors.
 
 POST /api/auth/forgot-password accepts email. Only verified active users get a code. Submit token and newPassword as JSON to POST /api/auth/reset-password within 15 minutes. A successful reset invalidates all sessions. No frontend is needed for API testing.
+
+For the public development demo, run `SEED_DEMO_DATA=true npm run seed:demo` in `server` with the Neon development connection in `server/.env`. It creates or updates only the two fictional `example.test` accounts shown on the homepage. The verified login uses the displayed demo password. The second account has the demo verification token linked from the homepage. New registrations still need Gmail OAuth configured before verification mail can be delivered.
