@@ -2,7 +2,7 @@ const { Router } = require('express');
 const db = require('../db');
 const { generateToken, hashToken, hashPassword, verifyPassword } = require('../utils/crypto');
 const { validatePassword, validateRegisterInput, sanitizeString } = require('../utils/validation');
-const { sendVerificationEmail, requireMail, validMailbox } = require('../services/email');
+const { sendVerificationEmail, requireMail, validMailbox, demoEmailMode } = require('../services/email');
 const { createRateLimiter } = require('../middleware/rateLimiter');
 const {
   SESSION_COOKIE,
@@ -67,8 +67,11 @@ router.post('/register', registerLimiter, requireMail, async (req, res, next) =>
       );
 
       await client.query('COMMIT');
-      sendVerificationEmail(email, rawToken);
-      return res.status(201).json({ message: GENERIC_REGISTER_MSG });
+      const demoVerificationUrl = sendVerificationEmail(email, rawToken);
+      return res.status(201).json({
+        message: GENERIC_REGISTER_MSG,
+        ...(demoEmailMode(email) ? { demoVerificationUrl } : {}),
+      });
     } catch (err) {
       await client.query('ROLLBACK');
       throw err;
@@ -92,7 +95,13 @@ router.post('/resend-verification', registerLimiter, requireMail, async (req, re
          AND t.expires_at > NOW()+INTERVAL '23 hours 59 minutes')`,
       [hashToken(token), email],
     );
-    if (result.rowCount) sendVerificationEmail(email, token);
+    if (result.rowCount) {
+      const demoVerificationUrl = sendVerificationEmail(email, token);
+      return res.status(202).json({
+        message: 'If eligible, you will receive a verification email.',
+        ...(demoEmailMode(email) ? { demoVerificationUrl } : {}),
+      });
+    }
   }
   res.status(202).json({ message: 'If eligible, you will receive a verification email.' });
 });
