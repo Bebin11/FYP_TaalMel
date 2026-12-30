@@ -7,6 +7,7 @@ export function AuthProvider({ children, initialUser = undefined }) {
   const [user, setUser] = useState(initialUser === undefined ? null : initialUser);
   const [loading, setLoading] = useState(initialUser === undefined);
 
+  const [preview, setPreview] = useState(false);
   const [sessionError, fail] = useState('');
   const [attempt, retry] = useState(0);
   useEffect(() => {
@@ -30,7 +31,8 @@ export function AuthProvider({ children, initialUser = undefined }) {
       })
       .catch((e) => {
         if (!active) return;
-        if (e.status !== 401) fail(e.message);
+        if (e.preview) setPreview(true);
+        else if (e.status !== 401) fail(e.message);
         setUser(null);
         setCsrfToken('');
       })
@@ -69,7 +71,9 @@ export function AuthProvider({ children, initialUser = undefined }) {
   }
 
   return (
-    <AuthContext.Provider value={{ user, loading, login, register, updateProfile, logout }}>
+    <AuthContext.Provider
+      value={{ user, loading, preview, login, register, updateProfile, logout }}
+    >
       {sessionError ? (
         <main className="stageStatus" role="alert">
           {sessionError}
@@ -78,7 +82,14 @@ export function AuthProvider({ children, initialUser = undefined }) {
           </button>
         </main>
       ) : (
-        children
+        <>
+          {preview && (
+            <div className="preview-note" role="status">
+              Development preview · Account services are offline. Please use fictional details only.
+            </div>
+          )}
+          {children}
+        </>
       )}
     </AuthContext.Provider>
   );

@@ -5,7 +5,7 @@ const rolesList = [
   ['venue_owner', 'Venue owner', 'Manage rooms and bookings'],
   ['organiser', 'Organiser', 'Post gigs and review pitches'],
 ];
-export default function Gate({ children, submit, roles, toggle, busy, error }) {
+export default function Gate({ children, submit, roles, toggle, busy, error, preview }) {
   const [visible, reveal] = useState(false);
   return (
     <main className="gate">
@@ -69,7 +69,7 @@ export default function Gate({ children, submit, roles, toggle, busy, error }) {
               {visible ? 'Hide password' : 'Show password'}
             </button>
             {error && <p role="alert">{error}</p>}
-            <button className="btn btn-p" disabled={busy}>
+            <button className="btn btn-p" disabled={busy || preview}>
               {busy ? 'Creating account…' : 'Create account'}
             </button>
             <p>The local launcher prints your verification link in Terminal.</p>
