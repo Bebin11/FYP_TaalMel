@@ -2,7 +2,7 @@ const { Router } = require('express');
 const db = require('../db');
 const { generateToken, hashToken, hashPassword, verifyPassword } = require('../utils/crypto');
 const { validatePassword, validateRegisterInput, sanitizeString } = require('../utils/validation');
-const { sendVerificationEmail } = require('../services/email');
+const { sendVerificationEmail, requireMail, validMailbox } = require('../services/email');
 const { createRateLimiter } = require('../middleware/rateLimiter');
 const {
   SESSION_COOKIE,
@@ -23,12 +23,13 @@ const loginLimiter = createRateLimiter({
 });
 const verifyLimiter = createRateLimiter({ windowMs: 15 * 60 * 1000, max: 10 });
 
-router.post('/register', registerLimiter, async (req, res, next) => {
+router.post('/register', registerLimiter, requireMail, async (req, res, next) => {
   try {
     const { error, data } = validateRegisterInput(req.body || {});
     if (error) return res.status(400).json({ error });
 
     const { email, displayName, password, roles } = data;
+    if (!validMailbox(email)) return res.status(400).json({ error: 'Invalid mailbox' });
     const passwordHash = await hashPassword(password);
     const client = await db.getPool().connect();
 
@@ -77,6 +78,23 @@ router.post('/register', registerLimiter, async (req, res, next) => {
   } catch (err) {
     next(err);
   }
+});
+
+router.post('/resend-verification', registerLimiter, requireMail, async (req, res) => {
+  const email = sanitizeString(req.body?.email).toLowerCase();
+  const token = generateToken();
+  if (validMailbox(email)) {
+    const result = await db.query(
+      `INSERT INTO email_verification_tokens (token_hash,user_id,expires_at)
+       SELECT $1,id,NOW()+INTERVAL '24 hours' FROM users
+       WHERE LOWER(email)=$2 AND status='active' AND email_verified_at IS NULL
+       AND NOT EXISTS (SELECT 1 FROM email_verification_tokens t WHERE t.user_id=users.id
+         AND t.expires_at > NOW()+INTERVAL '23 hours 59 minutes')`,
+      [hashToken(token), email],
+    );
+    if (result.rowCount) sendVerificationEmail(email, token);
+  }
+  res.status(202).json({ message: 'If eligible, you will receive a verification email.' });
 });
 
 router.get('/verify-email', verifyLimiter, async (req, res, next) => {
@@ -158,11 +176,13 @@ router.post('/login', loginLimiter, async (req, res, next) => {
     const csrfToken = generateToken();
     const expiresAt = new Date(Date.now() + SESSION_TTL_MS);
 
-    await db.query(
-      `INSERT INTO sessions (session_token_hash, user_id, csrf_token, expires_at)
-       VALUES ($1, $2, $3, $4)`,
-      [hashToken(sessionToken), user.id, csrfToken, expiresAt],
+    const inserted = await db.query(
+      `INSERT INTO sessions (session_token_hash,user_id,csrf_token,expires_at)
+       SELECT $1,id,$3,$4 FROM users WHERE id=$2 AND password_hash=$5 AND status='active' FOR SHARE`,
+      [hashToken(sessionToken), user.id, csrfToken, expiresAt, user.password_hash],
     );
+    if (inserted.rowCount === 0)
+      return res.status(401).json({ error: 'Invalid email or password' });
 
     const { rows: roles } = await db.query(
       `SELECT role, status FROM user_roles WHERE user_id = $1 ORDER BY role`,
@@ -205,6 +225,8 @@ router.put('/password', requireAuth, requireCsrf, passwordLimiter, async (req, r
     `WITH changed AS (
       UPDATE users SET password_hash=$1, updated_at=NOW()
       WHERE id=$2 AND password_hash=$3 AND status='active' RETURNING id
+    ), cleared AS (
+      DELETE FROM password_resets WHERE user_id IN (SELECT id FROM changed)
     ), revoked AS (
       DELETE FROM sessions WHERE user_id IN (SELECT id FROM changed) AND id<>$4
     ) SELECT id FROM changed`,
@@ -240,6 +262,5 @@ router.post('/logout', requireAuth, requireCsrf, async (req, res, next) => {
 router.get('/me', requireAuth, (req, res) => {
   res.json({ user: req.user, csrfToken: req.session.csrfToken });
 });
-
 
 module.exports = router;

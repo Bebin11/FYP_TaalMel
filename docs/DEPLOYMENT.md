@@ -1,10 +1,15 @@
-# Development site
+# Backend development
 
-Use Development for both services. Keep main reserved for release.
+The Vercel project is paused. Keep it paused until the UI phase. Use a dedicated development service for the Express API. No production release from main is authorized.
 
-1. Create a dedicated Neon development database. Use its direct connection URL with sslmode=verify-full for migrations and runtime.
-2. Import render.yaml from Development as a Render Blueprint. Enter DATABASE_URL only in Render. Confirm /api/health succeeds after migrations.
-3. In the taalmel-development Vercel project (root client), set API_ORIGIN only in Production to the exact HTTPS Render origin without a trailing slash. Redeploy Development.
-4. Verify /api/auth/me returns 401 when signed out. With a verified test account, check login, session refresh and CSRF-protected logout. Confirm a branch preview still returns 503 with preview=true.
+## Neon
 
-Branch previews display public pages only. Hosted registration stays unavailable until an email provider replaces the local verification logger and the registration guard is removed. Never copy real user data into development.
+Use a dedicated Neon development branch. Set DATABASE_URL to its pooled PostgreSQL URL and DIRECT_DATABASE_URL to the same branch's direct URL in Render secrets or server/.env. Both use certificate and hostname verification. Run npm run migrate:up before starting Express. Never share credentials in Jira or Git. CI uses isolated PostgreSQL 16.
+
+## Gmail delivery
+
+Enable Gmail API for the sender's Google Cloud project. Authorize offline access with https://www.googleapis.com/auth/gmail.send only. Set GMAIL_CLIENT_ID, GMAIL_CLIENT_SECRET, GMAIL_REFRESH_TOKEN and GMAIL_SENDER in service secrets. Set PUBLIC_API_ORIGIN to the API HTTPS origin without a trailing slash. Redact query parameters in hosting logs. Test mode never contacts Google. Missing settings disable registration and recovery.
+
+POST /api/auth/register sends a verification link to the API. POST /api/auth/resend-verification accepts email and permits retries after one minute. Delivery is asynchronous and best effort. Check service logs for delivery errors.
+
+POST /api/auth/forgot-password accepts email. Only verified active users get a code. Submit token and newPassword as JSON to POST /api/auth/reset-password within 15 minutes. A successful reset invalidates all sessions. No frontend is needed for API testing.
