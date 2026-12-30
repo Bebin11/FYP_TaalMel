@@ -1,0 +1,34 @@
+{
+  "name": "taalmel-client",
+  "version": "0.1.0",
+  "private": true,
+  "description": "TaalMel React frontend",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "test": "vitest run",
+    "lint": "eslint .",
+    "format": "prettier --write ."
+  },
+  "keywords": [],
+  "author": "Bebin Jung Thapa",
+  "license": "UNLICENSED",
+  "dependencies": {
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "react-router-dom": "^7.18.7"
+  },
+  "devDependencies": {
+    "@testing-library/jest-dom": "^6.9.1",
+    "@testing-library/react": "^16.3.3",
+    "@vitejs/plugin-react": "^6.3.0",
+    "eslint": "^9.39.5",
+    "eslint-config-prettier": "^10.1.9",
+    "jsdom": "^27.0.1",
+    "prettier": "^3.10.1",
+    "vite": "^8.4.0",
+    "vitest": "^3.2.7"
+  }
+}
