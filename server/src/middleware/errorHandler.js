@@ -6,7 +6,7 @@ function errorHandler(err, req, res, _next) {
       : err.message || 'Internal server error';
 
   if (process.env.NODE_ENV !== 'test') {
-    console.error(`[error] ${req.method} ${req.originalUrl} ${status}: ${err.message}`);
+    console.error(`[error] ${req.method} ${req.path} ${status}: ${err.message}`);
   }
 
   res.status(status).json({ error: message });

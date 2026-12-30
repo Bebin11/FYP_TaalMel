@@ -4,6 +4,7 @@ const cors = require('cors');
 const cookieParser = require('cookie-parser');
 const config = require('./config');
 const { errorHandler } = require('./middleware/errorHandler');
+const { requestLogger } = require('./middleware/requestLogger');
 const healthRouter = require('./routes/health');
 const authRouter = require('./routes/auth');
 const { requireAuth, requireRole } = require('./middleware/auth');
@@ -15,6 +16,7 @@ app.use(cors({ origin: config.clientUrl, credentials: true }));
 app.use(cookieParser());
 app.use(express.json({ limit: '16kb' }));
 app.use(express.urlencoded({ extended: false, limit: '16kb' }));
+app.use(requestLogger);
 
 app.use('/api/health', healthRouter);
 app.use('/api/auth', authRouter);
