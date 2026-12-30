@@ -1,0 +1,751 @@
+/* Stage materials shared by the ticket desk, account and working studio. */
+:root {
+  --wine: #711623;
+  --wine-dark: #390e16;
+  --gold: #efbb63;
+  --teal: #24574f;
+  --card-stock: #fff5dc;
+  --print-rule: #bca57d;
+  --ribbon: linear-gradient(
+    90deg,
+    #81331f 0 20%,
+    #ce6031 20% 40%,
+    #efae47 40% 60%,
+    #74886c 60% 80%,
+    var(--teal) 80%
+  );
+  --velvet:
+    linear-gradient(180deg, #1c040b66, transparent 40%, #26060d77),
+    repeating-linear-gradient(
+      90deg,
+      #46101a 0,
+      #681321 25px,
+      #7c1b29 42px,
+      #58111c 71px,
+      #370d16 92px,
+      #49101d 110px
+    );
+}
+body:has(.gate, .work, .accountStage, .catalogue, .stageStatus) {
+  --ink: var(--cream);
+  --ink2: var(--card-stock);
+  --ink3: #eedaba;
+  --ink4: #ebd2a9;
+  --bone: var(--black);
+  --bone2: #50382c;
+  --bone3: #654633;
+  --line: #d6bf97;
+  --line2: var(--print-rule);
+  --edge: #89684b;
+  --vm: var(--wine);
+  --vm-soft: #8b1c23;
+  --brass: #873319;
+  --jade: var(--teal);
+  --paper: #f5c776;
+}
+:is(.gate, .accountStage, .work, .catalogue, .stageStatus) {
+  background: linear-gradient(#f2e4c6f1, #f2e4c6f1), url('/grain.svg');
+  color: var(--black);
+}
+.imprint {
+  font: 500 12px/1.5 var(--mono);
+  text-transform: uppercase;
+  letter-spacing: 0.13em;
+}
+:is(.gate, .work, .archive, .accountStage, .catalogue, .stageStatus) :focus-visible {
+  outline: 3px solid var(--teal);
+  outline-offset: 3px;
+  box-shadow: 0 0 0 3px var(--card-stock);
+}
+:is(.gate, .work, .catalogue, .accountStage) .mark svg,
+.archiveHead .mark svg {
+  fill: var(--gold);
+}
+.gate aside,
+.accountStage,
+.work .side,
+.archiveHead,
+.stageStatus {
+  background: var(--velvet);
+  color: var(--cream);
+}
+.gate aside,
+.work .side {
+  border-right: 4px double var(--gold);
+}
+.gate aside::after,
+.accountStage::before,
+.stageStatus::before {
+  content: '';
+  position: absolute;
+  pointer-events: none;
+  inset: 0 0 auto;
+  height: clamp(48px, 6vw, 86px);
+  background: url('/valance.svg') center top / 33.3333% 100% repeat-x;
+  filter: drop-shadow(0 4px 5px #26050980);
+}
+.gate aside {
+  padding-top: clamp(84px, 9vw, 122px);
+}
+.gate .sleeveArt {
+  width: min(30vw, 50vh);
+  padding: 6%;
+  background: var(--ribbon);
+  box-shadow:
+    -5px 6px var(--cream),
+    0 18px 40px #1d050b8a;
+  transform: rotate(-7deg);
+  align-self: center;
+}
+.gate .disc {
+  width: 100%;
+  transform: none;
+  color: var(--black);
+  box-shadow: 0 8px 16px #21090166;
+}
+.gate .edition {
+  color: var(--gold);
+}
+.gate form {
+  padding-block: 10px;
+}
+.gate form > .imprint,
+.work .pg-h .eyebrow {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: var(--wine);
+  margin-bottom: 14px;
+}
+.gate form > .imprint::before,
+.work .pg-h .eyebrow::before {
+  content: '';
+  display: inline-block;
+  width: 45px;
+  height: 12px;
+  background: var(--ribbon);
+}
+.gate .card h1,
+.card-wide h1,
+.work .pg-h h1,
+.catalogue h1,
+.bill.lost h1 {
+  color: var(--wine);
+  font:
+    830 clamp(42px, 5vw, 82px)/0.99 'Anybody',
+    sans-serif;
+  font-variation-settings: 'wdth' 68;
+  letter-spacing: -0.01em;
+  text-transform: uppercase;
+  overflow-wrap: anywhere;
+}
+.gate .card a:not(.btn) {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  font-weight: 700;
+}
+.gate .card fieldset button[aria-pressed='true'] {
+  background: var(--teal);
+  border-color: var(--teal);
+  color: var(--card-stock);
+}
+.gate details,
+.work .studio > details,
+.work .studio[data-page='Profile'] > section,
+.work .studio[data-page='Matches'] > section {
+  background: var(--card-stock);
+  padding: 16px 20px;
+  border: 1px solid var(--print-rule);
+  border-left: 5px solid var(--wine);
+  margin: 8px 0 24px;
+}
+.gate .card details {
+  margin: 0;
+}
+.gate .form-input,
+.work .studio :is(input, select) {
+  background: #fffbef;
+  border: 1px solid var(--edge);
+  border-radius: 3px;
+}
+.gate .card .btn:not(.btn-secondary),
+.work .btn-p,
+.work .studio .btn:not(.btn-g),
+.accountStage .card .btn-p,
+.catalogue .btn-p,
+.stageStatus .btn-p {
+  background: var(--wine);
+  color: var(--card-stock);
+  border: 1px solid var(--wine-dark);
+  box-shadow: 0 3px var(--wine-dark);
+}
+:is(.gate .card, .work, .accountStage, .catalogue) .btn:not(:disabled):hover,
+.work .studio .btn:not(:disabled):hover {
+  background: var(--teal);
+  color: var(--card-stock);
+  border-color: var(--teal);
+}
+.accountStage,
+.stageStatus {
+  position: relative;
+  min-height: 100svh;
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: 24px;
+  padding: 110px 0 50px;
+}
+.accountStage::before,
+.stageStatus::before {
+  background-size: 20% 100%;
+}
+.accountStage .card-wide {
+  background: var(--card-stock);
+  color: var(--black);
+  margin: 0;
+  box-shadow: 7px 8px var(--gold);
+  overflow-wrap: anywhere;
+}
+.passHeader,
+.archiveHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  flex-wrap: wrap;
+}
+.passHeader {
+  margin: -24px -24px 8px;
+  padding: 22px;
+  background: var(--wine-dark);
+  color: var(--cream);
+  border-bottom: 2px dashed var(--gold);
+}
+.passHeader .imprint {
+  color: var(--gold);
+}
+.accountStage .badge {
+  border: 1px solid;
+  padding: 4px 10px;
+  transform: rotate(-2deg);
+}
+/* Keep the studio's navigation on the velvet edge of the page. */
+.work .side {
+  background: linear-gradient(#2a070d66, #24060bd9), var(--velvet);
+  min-width: 0;
+}
+.work .side .nav a,
+.work .side .who {
+  color: var(--cream);
+}
+.work .side .nav a i,
+.work .side .nav .grp {
+  color: var(--gold);
+}
+.work .side .nav a:hover {
+  background: #fff4df21;
+}
+.work .side .nav a.on {
+  color: var(--black);
+  background: var(--gold);
+}
+.work .side .nav a.on i {
+  color: inherit;
+}
+.work .side .who {
+  border-color: #cf996e88;
+}
+.work .side .av,
+.work .nav a .ct {
+  background: var(--cream);
+  color: var(--wine);
+}
+.work .top {
+  border-bottom: 1px solid var(--print-rule);
+  background: var(--card-stock);
+  box-shadow: 0 3px #d6bf9766;
+}
+.work .top .imprint {
+  color: var(--wine);
+  margin-right: 12px;
+}
+.work .top .search,
+.work .icon-btn {
+  border: 1px solid var(--print-rule);
+  background: #fffbef;
+  border-radius: 3px;
+  color: var(--black);
+}
+.work .live-search .results {
+  z-index: 15;
+  padding: 10px;
+  max-height: 50vh;
+  overflow: auto;
+}
+.work .results .btn {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.work .main {
+  gap: 26px;
+}
+.work .pg-h {
+  border-bottom: 2px solid var(--black);
+  padding-bottom: 24px;
+}
+.work .pg-h .eyebrow {
+  margin: 0;
+  font-weight: 500;
+}
+.work .pg-h h1 {
+  font-size: clamp(38px, 4vw, 72px);
+}
+.work .pg-h p {
+  font-size: 16px;
+}
+.work .studio :is(article, .pn, .empty, aside) {
+  background: var(--card-stock);
+  border: 1px solid var(--print-rule);
+  box-shadow: 3px 4px #62380d1c;
+  border-radius: 3px;
+}
+.work .studio :is(article, .pn) {
+  border-top: 4px solid var(--teal);
+}
+.work .studio article > small:first-child {
+  display: block;
+  border-bottom: 1px dashed var(--print-rule);
+  padding-bottom: 13px;
+  color: var(--wine);
+}
+.work .studio :is(h2, h3) {
+  margin: 0 0 12px;
+  line-height: 1.1;
+  overflow-wrap: anywhere;
+}
+.work .studio :is(article > h3, section > h2) {
+  margin-top: 16px;
+}
+.work .studio h2,
+.work .studio article h3,
+.catalogue h2 {
+  font:
+    770 30px/1.05 'Anybody',
+    sans-serif;
+  font-variation-settings: 'wdth' 75;
+  letter-spacing: 0;
+}
+.work .studio .pn-h h3 {
+  margin: 0;
+}
+.work .studio .ticket {
+  background: var(--paper);
+  color: var(--black);
+  overflow-wrap: anywhere;
+}
+.work .ticket .stub {
+  border-color: var(--wine);
+}
+.work .studio .ticket .stp.done b {
+  background: var(--teal);
+  color: var(--card-stock);
+}
+.work .studio .ticket .stp:not(.done) b {
+  background: #ffebc7;
+  color: var(--black);
+}
+.work .studio .hours button[aria-pressed='true'] {
+  background: var(--teal);
+  border-color: var(--teal);
+}
+.work .studio form {
+  margin-top: 16px;
+}
+.work .studio .pair {
+  row-gap: 16px;
+}
+.work .studio label:has(input[type='checkbox']) {
+  display: flex;
+  align-items: center;
+}
+.work .studio input[type='file'] {
+  padding: 9px;
+}
+.work .studio meter {
+  accent-color: var(--teal);
+}
+.work .studio aside:is([role='status'], [role='alert']) {
+  background: var(--teal);
+  color: white;
+  gap: 12px;
+}
+.work .studio aside:is([role='status'], [role='alert']) button {
+  color: inherit;
+  border-color: currentColor;
+}
+.work .studio aside:is([role='status'], [role='alert']) button:hover {
+  color: var(--black);
+}
+.work .studio .mc {
+  border-left: 3px solid var(--gold);
+  padding-left: 16px;
+}
+.work .mc .av {
+  margin-right: 10px;
+}
+.work .studio :is(article, section)[tabindex]:focus {
+  outline: 3px solid var(--teal);
+  outline-offset: 5px;
+}
+.work .studio[data-page='Profile'] > section h2,
+.work .studio[data-page='Matches'] > section h2 {
+  margin-top: 0;
+}
+.work .studio details > summary {
+  color: var(--wine);
+  padding: 4px 0;
+}
+.work .studio .btn-g {
+  border-color: var(--edge);
+}
+.work .studio .grid > * {
+  min-width: 0;
+}
+.work .studio img {
+  max-width: 100%;
+}
+.work .studio .stub .btn {
+  white-space: normal;
+}
+.work .studio .stub {
+  min-width: 0;
+}
+.work .studio .fsm {
+  flex-wrap: wrap;
+}
+.work .studio .av.br {
+  background: var(--teal);
+  color: white;
+}
+.work .studio[data-page='Events'] article {
+  border-top-color: var(--wine);
+}
+.work .studio[data-page='Bookings'] article {
+  border-top-color: #ba6c21;
+}
+.work .studio[data-page='Inbox'] article {
+  border-top: 1px solid var(--print-rule);
+  border-left: 5px solid var(--teal);
+}
+/* The archive has its own dark house palette for fixed-colour reference art. */
+.catalogue.main {
+  min-height: 100svh;
+  padding: 0 6vw 60px;
+  gap: 20px;
+}
+.archiveHead {
+  padding: 20px 6vw;
+  border-bottom: 4px double var(--gold);
+}
+.catalogue .archiveHead {
+  margin: 0 -6vw 24px;
+}
+.archiveHead .imprint {
+  color: var(--gold);
+}
+.catalogue > .btn {
+  align-self: start;
+}
+.catalogue .pn {
+  background: var(--card-stock);
+  border: 1px solid var(--print-rule);
+  border-left: 5px solid var(--wine);
+  border-radius: 1px;
+}
+.catalogue h2 {
+  margin-bottom: 16px;
+}
+.archive {
+  --ink: #201311;
+  --ink2: #311b18;
+  --ink3: #472321;
+  --ink4: #622a29;
+  --vm: #ea854a;
+  --vm-soft: #ffab79;
+  --brass: var(--gold);
+  --bone: var(--cream);
+  --line: #754537;
+  --line2: #965e44;
+  --jade: #89d6b6;
+  --paper: #f6dca5;
+  min-height: 100svh;
+  background: var(--ink);
+  color: var(--cream);
+}
+.archive .side {
+  background: linear-gradient(#29091099, #23080cdd), var(--velvet);
+  border-color: var(--gold);
+}
+.archive .side .nav a.on {
+  background: var(--gold);
+  color: var(--black);
+}
+.archive .side .nav a.on i {
+  color: inherit;
+}
+.archive .artboard {
+  overflow-x: auto;
+}
+.archive .artboard .pn {
+  border-radius: 2px;
+  border-top: 3px solid var(--gold);
+}
+.archive .pg-h h1 {
+  font-variation-settings: 'wdth' 72;
+  text-transform: uppercase;
+}
+.bill.lost {
+  border-top: 10px solid var(--wine);
+}
+.bill.lost h1 {
+  font-size: clamp(74px, 17vw, 220px);
+}
+@media (max-width: 1100px) {
+  .work .studio .cols.c-2-1 {
+    grid-template-columns: 1fr;
+  }
+}
+@media (max-width: 900px) {
+  .gate aside,
+  .work .side {
+    border-right: none;
+    border-bottom: 4px double var(--gold);
+  }
+  .gate aside {
+    padding: 20px 5%;
+  }
+  .gate aside::after,
+  .gate .sleeveArt,
+  .work .top > .imprint {
+    display: none;
+  }
+  .work .side .nav {
+    border-top: 1px solid #efbb6366;
+    padding-top: 12px;
+  }
+  .work .top {
+    min-height: 66px;
+  }
+  .work .main {
+    padding: 24px 5%;
+  }
+  .accountStage::before,
+  .stageStatus::before {
+    background-size: 33.3333% 100%;
+  }
+  .accountStage {
+    padding-top: 80px;
+  }
+}
+@media (max-width: 560px) {
+  .work .studio .pair {
+    grid-template-columns: 1fr;
+  }
+  .work .studio .ticket {
+    grid-template-columns: 1fr;
+  }
+  .gate .card h1,
+  .card-wide h1 {
+    font-size: 38px;
+  }
+  .gate .card fieldset button {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    column-gap: 4px;
+    text-align: left;
+  }
+  .gate .card fieldset button::before {
+    grid-row: span 2;
+  }
+  .gate .card fieldset button strong {
+    display: block;
+  }
+  .work .studio .pn-h {
+    gap: 8px;
+  }
+  .archiveHead .imprint {
+    width: 100%;
+  }
+}
+.accountStage .passHeader .mark {
+  color: var(--cream);
+}
+.gate .passwordHelp {
+  font: 400 14px/1.4 var(--body);
+  color: var(--bone2);
+  text-transform: none;
+  letter-spacing: 0;
+}
+.work .nav .ct {
+  background: var(--gold);
+  color: var(--wine);
+}
+.work .studio .ticket .stub .btn {
+  padding: 0 10px;
+}
+.work .studio[data-page='Verification'] {
+  max-width: 680px;
+  padding: 24px;
+  border-top: 5px solid var(--wine);
+  background: var(--card-stock);
+}
+.work .studio form + form {
+  margin-top: 20px;
+}
+.accountStage .profileSettings {
+  padding: 18px;
+  border-block: 1px dashed var(--print-rule);
+  background: var(--cream);
+}
+.profileSettings .form-group {
+  margin: 0;
+}
+.profileSettings .form-input {
+  background: var(--card-stock);
+}
+.profileSettings a {
+  font-weight: 750;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.profileSettings p {
+  margin-top: 6px;
+}
+.passwordSettings {
+  border-block: 1px dashed var(--print-rule);
+  padding-block: 14px;
+}
+.passwordSettings form {
+  margin-top: 16px;
+}
+.passwordSettings small {
+  color: var(--bone2);
+  font-size: 14px;
+}
+.passwordSettings #password-rule {
+  margin-top: -10px;
+}
+
+.work .studio .session-tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-block: 12px 20px;
+}
+.work .studio .session-tools .btn,
+.work .studio .session-slip .btn {
+  width: auto;
+  min-height: 44px;
+}
+.work .studio .hours button {
+  min-height: 46px;
+}
+.work .studio .hours button[aria-pressed='true'] {
+  color: var(--card-stock);
+  box-shadow: inset 0 -4px var(--gold);
+}
+.work .studio .session-slip {
+  padding: 14px;
+  background: var(--cream);
+  border-block: 1px dashed var(--print-rule);
+  color: var(--black);
+}
+.work .studio .session-slip p {
+  margin-block: 6px 12px;
+}
+.work .studio article[id^='booking-']:focus {
+  outline: 3px solid var(--teal);
+  outline-offset: 4px;
+}
+
+/* Studio filters and search share the record label colours. */
+.work .studio .session-tools .btn[aria-pressed='true'],
+.work .live-search .results .btn[aria-selected='true'] {
+  background: var(--teal);
+  border-color: var(--teal);
+  color: var(--card-stock);
+}
+.work .live-search .results .btn {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  text-align: left;
+  padding: 10px;
+}
+.work .live-search .results small {
+  color: inherit;
+  font: 12px var(--mono);
+}
+.work .studio textarea {
+  display: block;
+  width: 100%;
+  margin-top: 6px;
+  padding: 12px;
+  color: var(--black);
+  background: var(--card-stock);
+  border: 1px solid var(--edge);
+  font: 1rem/1.45 'Anybody', sans-serif;
+  resize: vertical;
+}
+.work .studio .decision {
+  max-width: min(90vw, 28rem);
+  padding: 24px;
+  background: var(--card-stock);
+  color: var(--black);
+  border: 2px solid var(--wine-dark);
+  box-shadow: 6px 6px var(--gold);
+}
+.work .studio .decision::backdrop {
+  background: #280915bb;
+}
+:is(.gate, .accountStage) .reveal-password {
+  color: var(--wine);
+  background: none;
+  border: 0;
+  padding: 8px 0;
+  min-height: 44px;
+  font: inherit;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.work .studio a:not(.btn) {
+  color: var(--wine);
+  text-decoration: underline;
+}
+@media (max-width: 600px) {
+  .work .live-search .results {
+    max-height: min(46dvh, 340px);
+  }
+  :is(.gate, .work, .accountStage) :is(input, textarea, select) {
+    font-size: 16px;
+  }
+  .work .studio .session-tools {
+    gap: 6px;
+  }
+}
+.work .studio-skip {
+  position: fixed;
+  top: 8px;
+  left: 8px;
+  z-index: 100;
+  padding: 12px;
+  background: var(--card-stock);
+  color: var(--wine);
+  transform: translateY(-160%);
+}
+.work .studio-skip:focus {
+  transform: none;
+}
