@@ -12,7 +12,8 @@
     "format": "prettier --write .",
     "migrate:up": "node -r ./src/db/migration-env.js ./node_modules/node-pg-migrate/bin/node-pg-migrate.js up -m migrations",
     "migrate:down": "node -r ./src/db/migration-env.js ./node_modules/node-pg-migrate/bin/node-pg-migrate.js down -m migrations",
-    "migrate:create": "node-pg-migrate create -m migrations"
+    "migrate:create": "node-pg-migrate create -m migrations",
+    "seed:demo": "node scripts/seed-demo.js"
   },
   "keywords": [],
   "author": "Bebin Jung Thapa",
