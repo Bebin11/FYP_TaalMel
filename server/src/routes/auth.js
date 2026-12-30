@@ -1,12 +1,14 @@
 const { Router } = require('express');
 const db = require('../db');
 const { generateToken, hashToken, hashPassword, verifyPassword } = require('../utils/crypto');
-const { validateRegisterInput, sanitizeString } = require('../utils/validation');
+const { validatePassword, validateRegisterInput, sanitizeString } = require('../utils/validation');
 const { sendVerificationEmail } = require('../services/email');
 const {
   SESSION_COOKIE,
   SESSION_TTL_MS,
   cookieOptions,
+  requireAuth,
+  requireCsrf,
 } = require('../middleware/auth');
 
 const router = Router();
@@ -168,6 +170,67 @@ router.post('/login', async (req, res, next) => {
   } catch (err) {
     next(err);
   }
+});
+
+
+router.put('/password', requireAuth, requireCsrf, async (req, res) => {
+  const { currentPassword, newPassword } = req.body || {};
+  const invalid = validatePassword(newPassword);
+  if (invalid) return res.status(400).json(invalid);
+  const {
+    rows: [user],
+  } = await db.query('SELECT password_hash FROM users WHERE id=$1', [req.user.id]);
+  if (
+    !user ||
+    typeof currentPassword !== 'string' ||
+    !currentPassword ||
+    !(await verifyPassword(user.password_hash, currentPassword))
+  ) {
+    return res.status(403).json({ error: 'Current password is incorrect.' });
+  }
+  if (currentPassword === newPassword) {
+    return res.status(400).json({ error: 'Choose a different password.' });
+  }
+
+  // Only revoke other sessions if the verified password is still current.
+  const result = await db.query(
+    `WITH changed AS (
+      UPDATE users SET password_hash=$1, updated_at=NOW()
+      WHERE id=$2 AND password_hash=$3 AND status='active' RETURNING id
+    ), revoked AS (
+      DELETE FROM sessions WHERE user_id IN (SELECT id FROM changed) AND id<>$4
+    ) SELECT id FROM changed`,
+    [await hashPassword(newPassword), req.user.id, user.password_hash, req.session.id],
+  );
+  if (!result.rowCount)
+    return res.status(409).json({ error: 'Account changed. Please sign in again.' });
+  res.json({ ok: true });
+});
+
+router.put('/me', requireAuth, requireCsrf, async (req, res) => {
+  const displayName = sanitizeString(req.body?.displayName);
+  if (displayName.length < 2 || displayName.length > 80) {
+    return res.status(400).json({ error: 'Display name must be between 2 and 80 characters' });
+  }
+  await db.query('UPDATE users SET display_name=$1, updated_at=NOW() WHERE id=$2', [
+    displayName,
+    req.user.id,
+  ]);
+  res.json({ user: { ...req.user, displayName } });
+});
+
+router.post('/logout', requireAuth, requireCsrf, async (req, res, next) => {
+  try {
+    await db.query('DELETE FROM sessions WHERE id = $1', [req.session.id]);
+    res.clearCookie(SESSION_COOKIE, cookieOptions(0));
+    return res.json({ message: 'Logged out' });
+  } catch (err) {
+    next(err);
+  }
+});
+
+router.get('/me', requireAuth, (req, res) => {
+  res.json({ user: req.user, csrfToken: req.session.csrfToken });
 });
 
 
