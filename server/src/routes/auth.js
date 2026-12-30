@@ -176,11 +176,13 @@ router.post('/login', loginLimiter, async (req, res, next) => {
     const csrfToken = generateToken();
     const expiresAt = new Date(Date.now() + SESSION_TTL_MS);
 
-    await db.query(
-      `INSERT INTO sessions (session_token_hash, user_id, csrf_token, expires_at)
-       VALUES ($1, $2, $3, $4)`,
-      [hashToken(sessionToken), user.id, csrfToken, expiresAt],
+    const inserted = await db.query(
+      `INSERT INTO sessions (session_token_hash,user_id,csrf_token,expires_at)
+       SELECT $1,id,$3,$4 FROM users WHERE id=$2 AND password_hash=$5 AND status='active' FOR SHARE`,
+      [hashToken(sessionToken), user.id, csrfToken, expiresAt, user.password_hash],
     );
+    if (inserted.rowCount === 0)
+      return res.status(401).json({ error: 'Invalid email or password' });
 
     const { rows: roles } = await db.query(
       `SELECT role, status FROM user_roles WHERE user_id = $1 ORDER BY role`,
@@ -223,6 +225,8 @@ router.put('/password', requireAuth, requireCsrf, passwordLimiter, async (req, r
     `WITH changed AS (
       UPDATE users SET password_hash=$1, updated_at=NOW()
       WHERE id=$2 AND password_hash=$3 AND status='active' RETURNING id
+    ), cleared AS (
+      DELETE FROM password_resets WHERE user_id IN (SELECT id FROM changed)
     ), revoked AS (
       DELETE FROM sessions WHERE user_id IN (SELECT id FROM changed) AND id<>$4
     ) SELECT id FROM changed`,

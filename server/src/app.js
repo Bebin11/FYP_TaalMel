@@ -20,6 +20,7 @@ app.use(requestLogger);
 
 app.use('/api/health', healthRouter);
 app.use('/api/auth', authRouter);
+app.use('/api/auth', require('./routes/recovery'));
 
 if (config.nodeEnv === 'test') {
   app.get('/api/test/musician', requireAuth, requireRole('musician'), (req, res) => {
