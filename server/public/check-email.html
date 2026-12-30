@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>Check email | TaalMel</title>
+    <link rel="stylesheet" href="/site.css" />
+  </head>
+  <body>
+    <nav><a href="/">TaalMel</a></nav>
+    <h1>Check your email</h1>
+    <p id="email"></p>
+    <p>Use the verification link in the email to activate your account.</p>
+    <form id="resend-form">
+      <label>Email <input name="email" type="email" required /></label>
+      <button type="submit">Resend verification email</button>
+    </form>
+    <p id="message" class="message" role="status"></p>
+    <script src="/check-email.js" defer></script>
+  </body>
+</html>
