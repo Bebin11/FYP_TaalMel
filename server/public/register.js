@@ -16,7 +16,12 @@ document.querySelector('#register-form').addEventListener('submit', async (event
     });
     const result = await response.json();
     if (!response.ok) throw new Error(result.error || 'Registration failed.');
-    location.href = `/check-email.html?email=${encodeURIComponent(form.get('email'))}`;
+    const target = new URL('/check-email.html', location.origin);
+    target.searchParams.set('email', form.get('email'));
+    if (result.demoVerificationUrl) {
+      target.searchParams.set('token', new URL(result.demoVerificationUrl).searchParams.get('token'));
+    }
+    location.href = target;
   } catch (error) {
     message.textContent = error.message;
   }
