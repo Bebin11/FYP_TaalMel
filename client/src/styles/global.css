@@ -367,3 +367,11 @@
     overflow-wrap: anywhere;
   }
 }
+
+.preview-note {
+  padding: 8px 16px;
+  background: var(--ink2, #171211);
+  color: var(--brass, #e8b04a);
+  text-align: center;
+  font-size: 14px;
+}

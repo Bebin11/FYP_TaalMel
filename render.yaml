@@ -1,0 +1,18 @@
+services:
+  - type: web
+    name: taalmel-development-api
+    runtime: node
+    plan: free
+    branch: Development
+    rootDir: server
+    buildCommand: npm ci --include=dev
+    startCommand: npm run migrate:up && npm start
+    healthCheckPath: /api/health
+    autoDeployTrigger: checksPass
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: CLIENT_URL
+        value: https://taalmel-development.vercel.app
+      - key: DATABASE_URL
+        sync: false
