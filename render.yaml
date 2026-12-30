@@ -16,3 +16,5 @@ services:
         value: https://taalmel-development.vercel.app
       - key: DATABASE_URL
         sync: false
+      - key: DIRECT_DATABASE_URL
+        sync: false
