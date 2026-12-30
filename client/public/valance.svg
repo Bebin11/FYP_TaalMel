@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 100" preserveAspectRatio="none">
+  <defs>
+    <radialGradient id="folds" cx="50%" cy="-55%" r="155%" gradientTransform="translate(.5 0) scale(.47 1) translate(-.5 0)">
+      <stop stop-color="#340306"/>
+      <stop offset=".39" stop-color="#6b0b12"/>
+      <stop offset=".46" stop-color="#a62126"/>
+      <stop offset=".54" stop-color="#410509"/>
+      <stop offset=".62" stop-color="#981821"/>
+      <stop offset=".68" stop-color="#56060d"/>
+      <stop offset=".73" stop-color="#340409"/>
+      <stop offset=".81" stop-color="#a62126"/>
+      <stop offset=".91" stop-color="#620911"/>
+      <stop offset="1" stop-color="#240306"/>
+    </radialGradient>
+    <linearGradient id="shade">
+      <stop stop-color="#170000" stop-opacity=".8"/>
+      <stop offset=".18" stop-color="#430604" stop-opacity=".1"/>
+      <stop offset=".5" stop-color="#ee6741" stop-opacity=".14"/>
+      <stop offset=".82" stop-color="#430604" stop-opacity=".1"/>
+      <stop offset="1" stop-color="#170000" stop-opacity=".8"/>
+    </linearGradient>
+    <pattern id="fringe" patternUnits="userSpaceOnUse" width="4" height="12">
+      <path fill="#99581e" d="M0 0h3v12H0z"/>
+      <path fill="#edbe67" d="M0 0h1.6v12H0z"/>
+    </pattern>
+    <path id="swag" d="M0 0H300V54Q150 123 0 54Z"/>
+  </defs>
+  <path fill="url(#fringe)" d="M0 52Q150 121 300 52V65Q150 134 0 65Z"/>
+  <use href="#swag" fill="url(#folds)"/>
+  <use href="#swag" fill="url(#shade)"/>
+  <path d="M0 54Q150 123 300 54" stroke="#a86825" stroke-width="5" fill="none"/>
+  <path d="M0 53Q150 122 300 53" stroke="#f6cf83" stroke-width="1.6" fill="none"/>
+</svg>

@@ -1,0 +1,123 @@
+/* Mirror one wing so both inner hems travel away from the same seam. */
+.curtain {
+  --draw-time: 1.65s;
+  --opening-delay: 0.22s;
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: flex;
+  overflow: hidden;
+}
+.wing {
+  flex: 0 0 50%;
+  position: relative;
+  pointer-events: none;
+}
+.wing:last-child {
+  transform: scaleX(-1);
+}
+.velvet {
+  --repeat: clamp(76px, 9vw, 172px);
+  position: absolute;
+  inset: -5% -2px -2% -5%;
+  transform-origin: left top;
+  background:
+    radial-gradient(ellipse at 85% 32%, #ff94612e, transparent 62%),
+    linear-gradient(180deg, #160503c9, transparent 25%, #18020426 60%, #160204ad),
+    repeating-linear-gradient(
+        90deg,
+        #350608 0%,
+        #670e14 9%,
+        #a62126 22%,
+        #83131b 32%,
+        #3b060b 49%,
+        #240306 54%,
+        #550910 61%,
+        #83151b 72%,
+        #991d22 78%,
+        #670c14 89%,
+        #350608 100%
+      )
+      0 0 / var(--repeat) 100%;
+  box-shadow:
+    inset -6px 0 10px #240404aa,
+    8px 4px 30px #21040466;
+  animation: drawCurtain var(--draw-time) var(--opening-delay) cubic-bezier(0.58, 0.02, 0.22, 1)
+    both;
+}
+.velvet::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: url('/grain.svg');
+  opacity: 0.13;
+  mix-blend-mode: overlay;
+}
+.velvet::after {
+  content: '';
+  position: absolute;
+  inset: 0 7px 0 auto;
+  width: 5px;
+  border-left: 1px solid #d59945;
+  border-right: 2px solid #f8cc77;
+  background: linear-gradient(#241107ad, transparent 36%, #27120591);
+  opacity: 0.78;
+}
+@keyframes drawCurtain {
+  0% {
+    transform: translateX(0) scaleX(1);
+  }
+  50% {
+    transform: translateX(-12%) scaleX(0.68) skewX(-2deg);
+  }
+  83% {
+    transform: translateX(-32%) scaleX(0.45) skewX(1deg);
+  }
+  100% {
+    transform: translateX(-56%) scaleX(0.42);
+  }
+}
+/* One swag per repeat. Share the header height and both wing timings. */
+.valance {
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: 1;
+  height: var(--mast);
+  background: url('/valance.svg') center top / 20% 100% repeat-x;
+  filter: drop-shadow(0 5px 5px #25050480);
+  animation: liftValance 0.58s cubic-bezier(0.55, 0.02, 0.3, 1) both;
+  animation-delay: calc(var(--opening-delay) + var(--draw-time) + 0.3s);
+}
+@keyframes liftValance {
+  to {
+    transform: translateY(calc(-100% - 24px));
+  }
+}
+@media (max-width: 760px) {
+  .valance {
+    background-size: 33.333333% 100%;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .curtain {
+    display: none;
+  }
+  .velvet {
+    animation: none;
+  }
+}
+
+/* Keep lettering out of the gaps between scallops until the lift begins. */
+@media (prefers-reduced-motion: no-preference) {
+  .curtain:not(.lifting) ~ header.billBar {
+    visibility: hidden;
+  }
+}
+.work .curtain {
+  --mast: 72px;
+}
+@media (max-width: 900px) {
+  .work .curtain {
+    --mast: 66px;
+  }
+}

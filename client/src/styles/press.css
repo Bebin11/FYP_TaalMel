@@ -1,0 +1,609 @@
+/* Pick tip is the hotspot, including over links, inputs and drag targets. */
+html,
+html *,
+html *::before,
+html *::after,
+dialog::backdrop {
+  cursor:
+    url('/pick.svg') 3 2,
+    auto !important;
+}
+:root {
+  --acid: #eeb54b;
+  --cream: #f2e4c6;
+  --red: #e27540;
+  --black: #251c15;
+}
+body:has(.gate, .work, .card-wide) {
+  --ink: var(--cream);
+  --ink2: #fff7e4;
+  --ink3: #f2efe6;
+  --ink4: #e8e5dc;
+  --line: #dcd9cf;
+  --line2: #c9c5ba;
+  --edge: #858175;
+  --bone: var(--black);
+  --bone2: #46463f;
+  --bone3: #605e55;
+  --vm: #96391f;
+  --vm-soft: #873719;
+  --brass: #a83612;
+  --jade: #126345;
+  --ice: #165985;
+  --paper: #eeb54b;
+  --disp: var(--body);
+}
+.mark,
+.edition,
+.listen,
+.listen span {
+  display: flex;
+  align-items: center;
+}
+.mark {
+  font: bold 32px/1 var(--body);
+  font-weight: 900;
+  letter-spacing: -2px;
+  gap: 9px;
+  width: max-content;
+}
+.mark svg {
+  fill: var(--red);
+}
+.hamb {
+  display: none;
+}
+.edition {
+  gap: 11px;
+  font: 500 13px var(--mono);
+  text-transform: uppercase;
+  letter-spacing: 1.6px;
+}
+.platter,
+.listen,
+.hamb {
+  border: none;
+  background: none;
+  padding: 0;
+}
+.platter {
+  display: block;
+  width: 100%;
+  border-radius: 100%;
+  box-shadow:
+    0 3px 2px #0006,
+    4px 15px 15px #34241535,
+    10px 30px 45px #34241533;
+}
+.disc {
+  aspect-ratio: 1;
+  border-radius: 50%;
+  position: relative;
+  background:
+    repeating-radial-gradient(
+      circle,
+      transparent 0 1.35px,
+      #0009 1.6px,
+      #ffffff1a 2px,
+      transparent 2.5px
+    ),
+    conic-gradient(
+      from -22deg,
+      #090909,
+      #191919 7%,
+      #494949 13%,
+      #1b1b1b 18%,
+      #080808 26%,
+      #101010 36%,
+      #303030 43%,
+      #0b0b0b 50%,
+      #222 56%,
+      #4a4948 63%,
+      #111 70%,
+      #070707 77%,
+      #222 87%,
+      #383838 93%,
+      #090909
+    );
+  box-shadow:
+    inset 0 0 0 3px #111,
+    inset 0 0 0 5px #333,
+    inset 0 0 0 9px #101010;
+}
+.disc:before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: repeating-radial-gradient(
+    circle,
+    transparent 0 8.5%,
+    #0009 8.7% 9.3%,
+    #fff2 9.45%,
+    transparent 9.6% 10.1%
+  );
+}
+.pressing {
+  position: absolute;
+  width: 38%;
+  inset: 31%;
+  border-radius: 50%;
+  background: var(--red);
+  box-shadow:
+    0 0 0 5px #131313,
+    0 0 0 6px #444,
+    0 0 0 16px #101010;
+  transform: rotate(-14deg);
+}
+/* Spin the pressing independently of audio. The sleeve and controls stay still. */
+.deck {
+  width: 86%;
+  max-width: 580px;
+  position: relative;
+  margin: 3% auto 6%;
+  color: var(--black);
+  min-width: 0;
+}
+.deck .platter {
+  position: relative;
+  display: block;
+  aspect-ratio: 1;
+  box-shadow:
+    0 3px 2px #241605aa,
+    7px 16px 24px #3a1c0c55;
+}
+.deck .disc {
+  animation: vinyl 15s linear infinite paused;
+}
+.deck.turning .disc {
+  animation-play-state: running;
+}
+@keyframes vinyl {
+  to {
+    transform: rotate(360deg);
+  }
+}
+.deck .pressing,
+.gate .pressing {
+  background: linear-gradient(#edac46 0 39%, #e47c39 39% 46%, #b94626 46% 54%, #f4cf83 54%);
+  color: #241912;
+  fill: currentColor;
+}
+.deck .controls {
+  position: absolute;
+  bottom: -4%;
+  left: 50%;
+  translate: -50% 0;
+  display: flex;
+  align-items: stretch;
+  background: var(--cream);
+  border: 2px solid;
+  border-radius: 40px;
+  box-shadow: 0 4px var(--black);
+  white-space: nowrap;
+}
+.deck .listen,
+.motor {
+  padding: 12px 17px;
+  gap: 12px;
+  color: var(--black);
+  font: 750 16px var(--body);
+  border-radius: 40px 0 0 40px;
+}
+.deck .motor {
+  border: 0;
+  border-left: 1px solid;
+  background: none;
+  display: grid;
+  place-items: center;
+  border-radius: 0 40px 40px 0;
+}
+.deck .controls button:hover {
+  background: var(--acid);
+}
+.deck .listen i {
+  background: #96391f;
+}
+@media (max-width: 1000px) {
+  .deck .listen,
+  .deck .motor {
+    padding: 10px 12px;
+    font-size: 14px;
+    gap: 8px;
+  }
+}
+@media (max-width: 420px) {
+  .deck .listen span {
+    display: none;
+  }
+}
+.listen span {
+  gap: 2px;
+}
+.listen i {
+  width: 2px;
+  background: var(--red);
+  animation: pulse 0.55s ease infinite alternate paused;
+}
+.spinning .listen i {
+  animation-play-state: running;
+}
+@keyframes pulse {
+  to {
+    transform: scaleY(0.3);
+  }
+}
+.gate h1,
+.work .pg-h h1,
+.card-wide h1 {
+  font: 900 clamp(40px, 4.6vw, 74px)/1 var(--body);
+  letter-spacing: -0.065em;
+}
+.gate {
+  display: grid;
+  grid-template-columns: 44fr 56fr;
+  min-height: 100svh;
+}
+.gate aside {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  background: var(--red);
+  padding: 4vw;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  overflow: hidden;
+}
+.gate aside svg:first-child {
+  fill: currentColor;
+}
+.gate .disc {
+  width: min(44vw, 68vh);
+  transform: rotate(20deg);
+  box-shadow: 0 18px 40px #68200377;
+}
+.gate form {
+  align-self: center;
+  width: min(84%, 490px);
+  margin: 42px auto;
+}
+.gate fieldset {
+  min-width: 0;
+  border: 0;
+  padding: 0;
+  margin: 5px 0;
+}
+.gate legend {
+  font-weight: bold;
+  margin-bottom: 6px;
+}
+.gate fieldset button {
+  width: 100%;
+  background: transparent;
+  text-align: left;
+  border: 1px solid var(--line2);
+  padding: 12px;
+  border-radius: 12px;
+  margin: 3px auto;
+  font-size: 14px;
+}
+.gate fieldset strong {
+  display: inline-block;
+  min-width: 115px;
+}
+.gate fieldset button[aria-pressed='true'] {
+  background: #ffdfce;
+  border-color: var(--vm);
+}
+.gate fieldset button:before {
+  content: '+';
+  display: inline-block;
+  width: 22px;
+}
+.gate fieldset button[aria-pressed='true']:before {
+  content: '✓';
+}
+.gate .form-group,
+.work label {
+  font: 600 15px var(--body);
+  letter-spacing: 0;
+  margin: 0;
+}
+.gate .form-group + .form-group {
+  margin-top: 12px;
+}
+.gate .form-group + .btn {
+  margin-top: 20px;
+  width: 100%;
+}
+.gate input,
+.work .studio input,
+.work .studio select {
+  background: #fffefa;
+  border: 1px solid var(--line2);
+  border-radius: 10px;
+  min-height: 46px;
+  font: 16px var(--body);
+}
+.work .studio input[type='checkbox'] {
+  min-height: auto;
+}
+.gate .btn,
+.work .btn,
+.card-wide .btn,
+.work .studio button:not(.btn) {
+  border-radius: 28px;
+  font: 700 15px var(--body);
+  letter-spacing: 0;
+}
+.gate .card .btn-p,
+.gate .card .btn:not(.btn-secondary),
+.work .btn-p,
+.work .studio .btn:not(.btn-g),
+.card-wide .btn-p {
+  background: var(--black);
+  color: white;
+  min-height: 48px;
+}
+.gate .card .btn-p:hover,
+.work .btn-p:hover,
+.work .studio .btn:not(.btn-g):hover,
+.card-wide .btn-p:hover {
+  background: var(--vm);
+}
+.gate .btn-secondary {
+  margin: 4px 4px 0 0;
+}
+.gate summary,
+.work summary {
+  cursor: pointer;
+}
+.work.app {
+  min-height: 100svh;
+}
+.work .side {
+  padding: 25px 16px;
+  gap: 38px;
+}
+.work .mark {
+  margin-left: 10px;
+}
+.work .nav {
+  gap: 6px;
+}
+.work .nav a {
+  border-radius: 30px;
+  font-size: 16px;
+  padding: 0 17px;
+  min-height: 46px;
+}
+.work .nav a:hover,
+.work .btn-g:hover,
+.work .studio button:not(.btn):hover,
+.gate .btn-secondary:hover {
+  background: var(--ink4);
+  color: var(--bone);
+}
+.work .nav a.on {
+  background: var(--black);
+  color: white;
+}
+.work .nav a.on i {
+  color: #ff825c;
+}
+.work .top .search,
+.work .icon-btn {
+  border-radius: 30px;
+}
+.work .top .search {
+  flex: 1 1 300px;
+}
+.work .top .sp {
+  flex: 1 1 0;
+}
+.work .top {
+  flex-wrap: nowrap;
+}
+.work .main {
+  max-width: 1440px;
+  margin: auto;
+  padding: clamp(20px, 3vw, 56px);
+}
+.work .pg-h {
+  flex-wrap: wrap;
+  gap: 18px;
+  overflow-wrap: anywhere;
+}
+.work .pg-h h1 {
+  font-size: clamp(34px, 3.6vw, 62px);
+  margin-top: 10px;
+}
+.work .studio :is(h2, h3),
+.work .dw {
+  letter-spacing: -0.035em;
+  font-weight: 800;
+  font-family: var(--body);
+}
+.work .pn,
+.work .studio article,
+.work .empty,
+.card-wide.pn,
+.work .studio aside {
+  border-radius: 18px;
+  background: #fff7e4;
+  border: 1px solid var(--line);
+  padding: 24px;
+  box-shadow: 0 3px 0 #251c1508;
+}
+.work .ticket {
+  border-radius: 18px;
+}
+.work .ticket .btn {
+  color: white;
+}
+.work .studio .btn-g {
+  background: transparent;
+  color: var(--bone);
+  border: 1px solid var(--line2);
+}
+.work .studio .hours button[aria-pressed='true'] {
+  background: var(--black);
+  color: white;
+}
+.work .nav a:focus-visible,
+.work button:focus-visible {
+  outline: 3px solid var(--red);
+}
+.card-wide .role-item {
+  justify-content: space-between;
+  border-top: 1px solid var(--line);
+  padding: 14px 0;
+  text-transform: capitalize;
+}
+@media (max-width: 900px) {
+  .work .side {
+    padding: 12px;
+    gap: 16px;
+  }
+  .work .nav a {
+    min-height: 40px;
+    font-size: 14px;
+  }
+  .work .mark {
+    font-size: 24px;
+  }
+  .work .mark svg {
+    width: 28px;
+  }
+  .work .top .sp {
+    display: none;
+  }
+  .work .top .search {
+    max-width: none;
+  }
+  .gate {
+    display: block;
+  }
+  .gate aside {
+    height: auto;
+    position: static;
+    padding: 20px 5%;
+  }
+  .gate aside :is(.disc, .edition) {
+    display: none;
+  }
+  .gate form {
+    width: 90%;
+    margin-top: 30px;
+  }
+  .work .studio article,
+  .work .pn {
+    padding: 18px;
+  }
+}
+.work .studio input {
+  color-scheme: light;
+}
+.work .studio .btn {
+  white-space: normal;
+}
+.work .pn-h {
+  flex-wrap: wrap;
+}
+.work .studio .btn-g:hover {
+  background: var(--ink4);
+}
+.work .side .who {
+  overflow-wrap: anywhere;
+}
+@media (max-width: 900px) {
+  .work .side {
+    flex-wrap: wrap;
+    justify-content: space-between;
+  }
+  .work .side .hamb {
+    display: block;
+    font-size: 16px;
+    font-weight: 700;
+    padding: 8px 12px;
+  }
+  .work .side .nav {
+    display: none;
+  }
+  .work .side .nav.expanded {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 165px), 1fr));
+    width: 100%;
+  }
+  .work .nav a {
+    white-space: normal;
+  }
+}
+/* Keep the poster lettering on titles, and regular text on working controls. */
+.gate .card h1,
+.work .pg-h h1,
+.card-wide h1 {
+  font-family: 'Anybody', sans-serif;
+  font-weight: 800;
+  font-variation-settings: 'wdth' 72;
+  letter-spacing: 0;
+  text-transform: uppercase;
+}
+.work .btn,
+.gate .card .btn,
+.card-wide .btn,
+.work .nav a,
+.work .studio button:not(.btn) {
+  border-radius: 3px;
+}
+.work .nav a.on {
+  background: var(--paper);
+  color: var(--black);
+  transform: rotate(-1deg);
+}
+.work .nav a.on i {
+  color: inherit;
+}
+.work .studio article,
+.work .pn,
+.work .studio aside,
+.card-wide.pn {
+  border-radius: 3px;
+  box-shadow: 3px 4px var(--line);
+}
+.work .ticket {
+  border: 2px solid var(--black);
+  border-radius: 0;
+  box-shadow: 4px 4px var(--black);
+}
+.gate .card fieldset button {
+  border-radius: 2px;
+}
+.gate .card fieldset button[aria-pressed='true'] {
+  background: var(--paper);
+  border-color: var(--bone);
+}
+.gate .card fieldset button:hover {
+  border-color: var(--bone);
+}
+.gate aside .edition {
+  font-weight: 500;
+}
+.work .pg-h p {
+  margin-top: 10px;
+  color: var(--bone2);
+  max-width: 54ch;
+  font-size: 17px;
+}
+.card-wide.pn {
+  width: min(92%, 640px);
+  margin: 5vh auto;
+  border: 2px solid;
+}
+@media (prefers-reduced-motion: reduce) {
+  .pressing,
+  .listen i {
+    animation: none;
+  }
+}
