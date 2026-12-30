@@ -1,10 +1,12 @@
 # Backend development
 
-The Vercel project is paused. Keep it paused until the UI phase. Use a dedicated development service for the Express API. No production release from main is authorized.
+The Vercel development project serves the Express API from the `server` directory. `Development` is its production branch. Main remains reserved for final release. The previous React client is deferred.
 
 ## Neon
 
-Use a dedicated Neon development branch. Set DATABASE_URL to its pooled PostgreSQL URL and DIRECT_DATABASE_URL to the same branch's direct URL in Render secrets or server/.env. Both use certificate and hostname verification. Run npm run migrate:up before starting Express. Never share credentials in Jira or Git. CI uses isolated PostgreSQL 16.
+The Neon `TaalMel` project has a dedicated `development` branch. The initial auth and password-reset migrations are applied there. Set `DATABASE_URL` to the pooled development endpoint and `DIRECT_DATABASE_URL` to the direct development endpoint in Vercel project secrets. The application enforces certificate and hostname verification. Run `npm run migrate:up` using the direct URL before deploying later schema migrations. Never share credentials in Jira or Git. CI uses isolated PostgreSQL 16.
+
+Set `CLIENT_URL` and `PUBLIC_API_ORIGIN` to `https://taalmel-development.vercel.app`. Vercel supplies the function port. `NODE_ENV` is `production` for the Development branch's deployment environment.
 
 ## Gmail delivery
 
