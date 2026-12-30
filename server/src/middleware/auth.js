@@ -68,10 +68,24 @@ function requireCsrf(req, res, next) {
   next();
 }
 
+function requireRole(role) {
+  return (req, res, next) => {
+    if (!req.user) {
+      return res.status(401).json({ error: 'Authentication required' });
+    }
+    const hasActiveRole = req.user.roles?.some((r) => r.role === role && r.status === 'active');
+    if (!hasActiveRole) {
+      return res.status(403).json({ error: 'Insufficient permissions' });
+    }
+    next();
+  };
+}
+
 module.exports = {
   SESSION_COOKIE,
   SESSION_TTL_MS,
   cookieOptions,
   requireAuth,
   requireCsrf,
+  requireRole,
 };
