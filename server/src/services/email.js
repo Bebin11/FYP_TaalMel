@@ -11,8 +11,13 @@ function configured() {
     /^https:\/\/[a-z0-9.-]+(:\d+)?$/i.test(e.PUBLIC_API_ORIGIN || ''),
   );
 }
+function demoEmailMode(to) {
+  return process.env.DEMO_EMAIL_MODE === 'true' &&
+    typeof to === 'string' &&
+    to.trim().toLowerCase().endsWith('@example.test');
+}
 function requireMail(req, res, next) {
-  if (config.nodeEnv !== 'test' && !configured()) {
+  if (config.nodeEnv !== 'test' && !configured() && !demoEmailMode(req.body?.email)) {
     return res.status(503).json({ error: 'Email delivery is not configured' });
   }
   next();
@@ -61,13 +66,8 @@ function deliver(to, subject, text) {
   );
 }
 function sendVerificationEmail(to, token) {
-  deliver(
-    to,
-    'Verify your TaalMel email',
-    'Verify within 24 hours: ' +
-      process.env.PUBLIC_API_ORIGIN +
-      '/api/auth/verify-email?token=' +
-      token,
-  );
+  const link = `${process.env.PUBLIC_API_ORIGIN}/api/auth/verify-email?token=${token}`;
+  if (!demoEmailMode(to)) deliver(to, 'Verify your TaalMel email', 'Verify within 24 hours: ' + link);
+  return link;
 }
-module.exports = { requireMail, validMailbox, gmail, sendVerificationEmail, deliver };
+module.exports = { requireMail, validMailbox, demoEmailMode, gmail, sendVerificationEmail, deliver };

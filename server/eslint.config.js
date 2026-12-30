@@ -12,6 +12,7 @@ module.exports = [
         fetch: 'readonly',
         FormData: 'readonly',
         location: 'readonly',
+        URL: 'readonly',
         URLSearchParams: 'readonly',
       },
     },
