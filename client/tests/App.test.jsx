@@ -87,6 +87,7 @@ describe('TaalMel client auth flows', () => {
           },
         }),
       })
+      .mockResolvedValueOnce({ ok: true, json: async () => ({ application: null }) })
       .mockResolvedValueOnce({
         ok: true,
         json: async () => ({ message: 'Logged out' }),

@@ -1,3 +1,4 @@
+import OwnerVerification from '../components/OwnerVerification';
 import Curtain from '../components/Curtain';
 import PasswordSettings from '../components/PasswordSettings';
 import { Brand } from '../components/Record';
@@ -111,6 +112,9 @@ export default function Dashboard() {
           Home →
         </Link>
         <ProfileSettings />
+        {user.roles?.some((r) => r.role === 'venue_owner' && r.status === 'pending') && (
+          <OwnerVerification />
+        )}
         <h2>Your Roles</h2>
         <ul className="role-list">
           {user.roles?.map((r) => (
