@@ -10,8 +10,8 @@
     "test": "NODE_ENV=test jest --runInBand",
     "lint": "eslint .",
     "format": "prettier --write .",
-    "migrate:up": "node-pg-migrate up -m migrations",
-    "migrate:down": "node-pg-migrate down -m migrations",
+    "migrate:up": "node -r ./src/db/migration-env.js ./node_modules/node-pg-migrate/bin/node-pg-migrate.js up -m migrations",
+    "migrate:down": "node -r ./src/db/migration-env.js ./node_modules/node-pg-migrate/bin/node-pg-migrate.js down -m migrations",
     "migrate:create": "node-pg-migrate create -m migrations"
   },
   "keywords": [],

@@ -19,12 +19,8 @@ app.use(express.urlencoded({ extended: false, limit: '16kb' }));
 app.use(requestLogger);
 
 app.use('/api/health', healthRouter);
-if (config.nodeEnv === 'production') {
-  app.post('/api/auth/register', (_req, res) => {
-    res.status(503).json({ error: 'Registration requires an email delivery service.' });
-  });
-}
 app.use('/api/auth', authRouter);
+app.use('/api/auth', require('./routes/recovery'));
 
 if (config.nodeEnv === 'test') {
   app.get('/api/test/musician', requireAuth, requireRole('musician'), (req, res) => {
