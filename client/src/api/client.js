@@ -27,6 +27,7 @@ async function request(path, { body, headers = {}, ...opts } = {}) {
   if (!res.ok) {
     const err = new Error(data.error || 'Request failed');
     err.status = res.status;
+    err.preview = data.preview === true;
     throw err;
   }
   return data;

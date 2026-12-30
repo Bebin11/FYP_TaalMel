@@ -3,7 +3,7 @@ import { useNavigate, useSearchParams } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 import Auth from "../components/Gate";
 export default function Register() {
-  const { register } = useAuth(),
+  const { register, preview } = useAuth(),
     navigate = useNavigate(),
     [query] = useSearchParams();
   const role = query.get("role");
@@ -20,6 +20,7 @@ export default function Register() {
   }
   async function submit(e) {
     e.preventDefault();
+    if (preview) return tell('Registration is offline for this preview.');
     if (!roles.length) return tell("Select at least one role.");
     tell('');
     lock(true);
@@ -35,5 +36,5 @@ export default function Register() {
       lock(false);
     }
   }
-  return <Auth {...{ roles, toggle, busy, error, submit }} />;
+  return <Auth {...{ roles, toggle, busy, error, submit, preview }} />;
 }

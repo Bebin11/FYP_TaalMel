@@ -4,7 +4,7 @@ import { Link, useNavigate, useLocation } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 
 export default function Login() {
-  const { login } = useAuth();
+  const { login, preview } = useAuth();
   const from = useLocation().state?.from;
   const navigate = useNavigate();
 
@@ -74,7 +74,7 @@ export default function Login() {
             <button
             type="submit"
             className="btn btn-p btn-lg"
-            disabled={submitting}
+            disabled={preview || submitting}
           >
             {submitting ? "Logging in…" : "Log In"}
           </button>
