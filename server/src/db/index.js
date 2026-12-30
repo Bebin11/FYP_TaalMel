@@ -6,7 +6,7 @@ let pool;
 function getPool() {
   if (!pool) {
     const ssl = config.databaseUrl.includes('neon.tech')
-      ? { rejectUnauthorized: false }
+      ? { rejectUnauthorized: true }
       : false;
     pool = new Pool({ connectionString: config.databaseUrl, ssl });
     pool.on('error', (err) => console.error('[db] pool error:', err.message));
