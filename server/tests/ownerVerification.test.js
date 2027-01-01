@@ -27,6 +27,8 @@ async function actor(role, status = "pending") {
       [method]("/api/owner-verification" + path)
       .set("Cookie", "taalmel_sid=" + sid)
       .set("X-CSRF-Token", token);
+  call.ownerAccess = () =>
+    request(app).get("/api/test/venue-owner").set("Cookie", "taalmel_sid=" + sid);
   call.id = id;
   return call;
 }
@@ -93,6 +95,27 @@ async function state(owner) {
   );
   return rows[0];
 }
+
+it("grants only the approved owner access on the existing session", async () => {
+  const admin = await actor("admin", "active");
+  const owner = await actor("venue_owner");
+  const other = await actor("venue_owner");
+  const pan = require("crypto").randomInt(100000000, 1000000000).toString();
+
+  await owner.ownerAccess().expect(403);
+  const first = await submit(owner, pan);
+  await owner.ownerAccess().expect(403);
+  await review(admin, first, "rejected").expect(200);
+  await owner.ownerAccess().expect(403);
+
+  const second = await submit(owner, pan);
+  await owner.ownerAccess().expect(403);
+  await review(admin, second).expect(200);
+  await owner.ownerAccess().expect(200, { ok: true, role: "venue_owner" });
+  await other.ownerAccess().expect(403);
+  await admin.ownerAccess().expect(403);
+  await owner("get", undefined, "/reviews").expect(403);
+});
 
 it("restricts private details and decisions to independent active admins with CSRF", async () => {
   const admin = await actor("admin", "active");
