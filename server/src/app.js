@@ -1,3 +1,4 @@
+const verification = require('./routes/ownerVerification');
 const express = require('express');
 const helmet = require('helmet');
 const cors = require('cors');
@@ -20,6 +21,7 @@ app.use(requestLogger);
 
 app.use('/api/health', healthRouter);
 app.use('/api/auth', authRouter);
+app.use('/api/owner-verification', verification);
 app.use('/api/auth', require('./routes/recovery'));
 
 if (config.nodeEnv === 'test') {
